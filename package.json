@@ -1,0 +1,41 @@
+{
+  "name": "datocms-plugin-multiselect-dropdown",
+  "version": "0.1.0",
+  "description": "A searchable dropdown with checkboxes for picking many values from long lists. Reuse shared lists across fields, or give a field its own.",
+  "private": false,
+  "type": "module",
+  "keywords": [
+    "datocms-plugin",
+    "multi-select",
+    "multiselect",
+    "dropdown",
+    "checkbox"
+  ],
+  "datoCmsPlugin": {
+    "title": "Multi-select dropdown",
+    "entryPoint": "dist/index.html",
+    "permissions": []
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "test": "node --test src/options.test.ts",
+    "prepublishOnly": "npm test && npm run build"
+  },
+  "dependencies": {
+    "datocms-plugin-sdk": "^3.1.0",
+    "datocms-react-ui": "^3.4.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.2.0",
+    "typescript": "^5.5.3",
+    "vite": "^7.3.1"
+  }
+}

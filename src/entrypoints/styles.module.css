@@ -1,0 +1,159 @@
+.warning {
+  margin: var(--spacing-s) 0 0;
+  color: var(--color--ink-warning);
+}
+
+.list {
+  margin: var(--spacing-l) 0;
+  padding: var(--spacing-l);
+  border: 1px solid var(--color--border);
+  border-radius: var(--radius-m);
+}
+
+.actions {
+  display: flex;
+  gap: var(--spacing-m);
+}
+
+/* Room for the menu of the select, which the frame would cut */
+.fieldConfig {
+  min-height: 320px;
+}
+
+.dropdown {
+  display: block;
+  width: 100%;
+}
+
+/* The look of the multiple select of DatoCMS */
+.control {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  min-height: var(--control-height);
+  border: 1px solid var(--color--border);
+  border-radius: var(--radius-s);
+  background: var(--color--surface-raised);
+  color: var(--color--ink);
+}
+
+.control:hover {
+  border-color: var(--color--border-hover);
+}
+
+.control:has(.trigger:focus-visible),
+.control:has(.trigger[aria-expanded='true']) {
+  border-color: var(--color--focus--border);
+  outline: 3px solid var(--color--focus--outline);
+}
+
+.control[data-disabled] {
+  border-color: var(--color--border);
+  background: var(--color--disabled-field--surface);
+  color: var(--color--disabled-field--ink);
+}
+
+/* About 4 rows of chips, then it scrolls */
+.chips {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 4px;
+  min-width: 0;
+  max-height: 132px;
+  margin: 0;
+  padding: 7px;
+  overflow-y: auto;
+  list-style: none;
+  cursor: pointer;
+}
+
+.control[data-disabled] .chips {
+  cursor: not-allowed;
+}
+
+.chip {
+  display: flex;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-s);
+  background: var(--color--primary-soft--surface);
+  color: var(--color--primary-soft--ink);
+  user-select: none;
+}
+
+.chip[data-missing] {
+  background: var(--color--warning-soft--surface);
+  color: var(--color--warning-soft--ink);
+}
+
+.control[data-disabled] .chip {
+  background: var(--color--surface-muted);
+  color: var(--color--disabled-field--ink);
+}
+
+.chipLabel {
+  padding: 3px 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chipRemove {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.chipRemove:hover {
+  background: color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.chipRemove:focus-visible {
+  outline: 2px solid var(--color--focus--border);
+  outline-offset: -2px;
+}
+
+.trigger {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-s);
+  min-width: 0;
+  padding: 0 var(--input-padding);
+  border: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.trigger[data-empty] {
+  flex: 1;
+}
+
+.trigger:disabled {
+  cursor: not-allowed;
+}
+
+.placeholder {
+  overflow: hidden;
+  color: var(--color--ink-placeholder);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The wrapper for the paste takes away the gap that the form gives its fields */
+.options {
+  margin-bottom: var(--spacing-l);
+}
