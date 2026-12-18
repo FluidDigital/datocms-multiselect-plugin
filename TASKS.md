@@ -30,8 +30,9 @@ checkbox beside each option, for lists too long for the usual multi-selects.
 - [ ] Switch an existing built-in multi-select field to the plugin and back
 
 ### 7. Publish
-- [ ] Add author and homepage (repo URL) to `package.json`
-- [ ] Cover image and preview video (optional, for the directory listing)
+- [x] Add author and homepage (repo URL) to `package.json`
+- [x] Cover image
+- [ ] Preview video (optional, for the directory listing)
 - [ ] `npm publish`, then install from the plugin directory (listed within an hour)
 
 ## Left out for now
