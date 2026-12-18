@@ -10,7 +10,7 @@ checkbox beside each option, for lists too long for the usual multi-selects.
 | Plugin type | Manual field extension (`editor`) on `json` fields, set up per field |
 | UI | `Dropdown` from `datocms-react-ui`, which has checkbox options, search and a footer |
 | Stored value | JSON array of strings, e.g. `["red","blue"]`, the same as DatoCMS's built-in multi-select |
-| Options | Shared lists in the plugin settings, or a list in the field's own settings. A table of Label and Value; rows can be pasted from a spreadsheet |
+| Options | Shared lists in the plugin settings, or a list in the field's own settings. A table of Label, Value and Group; rows can be pasted from a spreadsheet |
 | Permissions | None |
 
 ## Tasks
@@ -37,4 +37,4 @@ checkbox beside each option, for lists too long for the usual multi-selects.
 
 ## Left out for now
 
-Option groups, min/max selection limits.
+Min/max selection limits.

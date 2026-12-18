@@ -49,8 +49,13 @@ export default function FieldConfigScreen({ ctx }: Props) {
             clearable={false}
             value={parameters.listId ?? OWN_LIST}
             onChange={(id) => update({ listId: id === OWN_LIST ? null : id })}
+            // All in groups: SelectInput shows no text for the value of a group
+            // that comes after a plain option
             options={[
-              { value: OWN_LIST, label: 'Only for this field' },
+              {
+                label: 'Own list',
+                options: [{ value: OWN_LIST, label: 'Only for this field' }],
+              },
               {
                 label: 'Shared lists',
                 options: lists.map(({ id, name }) => ({ value: id, label: name })),

@@ -3,8 +3,9 @@ import Button from 'datocms-react-ui/Button';
 import Callout from 'datocms-react-ui/Callout';
 import Canvas from 'datocms-react-ui/Canvas';
 import { Dropdown } from 'datocms-react-ui/Dropdown';
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
+  groupOptions,
   parseValue,
   readFieldParameters,
   readSharedLists,
@@ -22,6 +23,7 @@ const MAX_MENU_HEIGHT = 357;
 // The search, the footer and the gaps around the menu
 const MENU_HEIGHT_WITHOUT_OPTIONS = 137;
 const OPTION_HEIGHT = 32;
+const GROUP_TITLE_HEIGHT = 56;
 
 /**
  * The value of the field, with a local copy. A write comes back from DatoCMS
@@ -82,6 +84,10 @@ export default function FieldEditor({ ctx }: Props) {
   const options = usableOptions(
     parameters.listId ? (list?.options ?? []) : parameters.options,
   );
+  const groups = groupOptions(options);
+  const contentHeight =
+    options.length * OPTION_HEIGHT +
+    groups.filter(([name]) => name).length * GROUP_TITLE_HEIGHT;
   const labels = new Map(options.map(({ value, label }) => [value, label]));
 
   // Not the auto-resizer of the Canvas: it gives the frame the height of the
@@ -91,7 +97,7 @@ export default function FieldEditor({ ctx }: Props) {
     const canvas = content.current?.parentElement;
     if (!canvas) return;
     const menuHeight = open
-      ? Math.min(MAX_MENU_HEIGHT, MENU_HEIGHT_WITHOUT_OPTIONS + options.length * OPTION_HEIGHT)
+      ? Math.min(MAX_MENU_HEIGHT, MENU_HEIGHT_WITHOUT_OPTIONS + contentHeight)
       : 0;
     const update = () =>
       ctx.updateHeight(Math.ceil(canvas.getBoundingClientRect().height) + menuHeight);
@@ -99,7 +105,7 @@ export default function FieldEditor({ ctx }: Props) {
     const observer = new ResizeObserver(update);
     observer.observe(canvas);
     return () => observer.disconnect();
-  }, [open, options.length]);
+  }, [open, contentHeight]);
 
   const values = parseValue(raw);
   const selected = new Set(values);
@@ -147,17 +153,28 @@ export default function FieldEditor({ ctx }: Props) {
             {() => (
               <WhileOpen onChange={setOpen}>
                 <Dropdown.Menu minWidth={280}>
-                  {options.map(({ value, label }) => (
-                    <Dropdown.Option
-                      key={value}
-                      checkbox={{
-                        checked: selected.has(value),
-                        onChange: (on) => toggle(value, on),
-                      }}
-                    >
-                      {label}
-                    </Dropdown.Option>
-                  ))}
+                  {groups.map(([name, members]) => {
+                    const items = members.map(({ value, label }) => (
+                      <Dropdown.Option
+                        key={value}
+                        // The search also finds the options by their group
+                        keywords={name ? [name] : undefined}
+                        checkbox={{
+                          checked: selected.has(value),
+                          onChange: (on) => toggle(value, on),
+                        }}
+                      >
+                        {label}
+                      </Dropdown.Option>
+                    ));
+                    return name ? (
+                      <Dropdown.Group key={name} name={name}>
+                        {items}
+                      </Dropdown.Group>
+                    ) : (
+                      <Fragment key="">{items}</Fragment>
+                    );
+                  })}
                   <Dropdown.Footer>
                     <Button
                       tone="ghost"

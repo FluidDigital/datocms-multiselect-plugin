@@ -1,4 +1,5 @@
-export type Option = { value: string; label: string };
+/** `group` is the title above the option in the menu, or empty */
+export type Option = { value: string; label: string; group: string };
 
 /** A reusable list, saved in the plugin settings */
 export type SharedList = { id: string; name: string; options: Option[] };
@@ -12,24 +13,38 @@ export type FieldParameters = {
 
 const asString = (value: unknown) => (typeof value === 'string' ? value : '');
 
+/** The value that a new option gets from its label: `Navy blue` is `navy-blue` */
+export const defaultValue = (label: string) =>
+  label.trim().toLowerCase().replace(/\s+/g, '-');
+
+/** Fills in the missing values. Only for editing: see `cleanRow`. */
+export const fillValues = (rows: Option[]): Option[] =>
+  rows.map((row) =>
+    row.value.trim() ? row : { ...row, value: defaultValue(row.label) },
+  );
+
 /**
- * Options from text, one per line: `Label`, `value | Label`, or the two cells
- * of a spreadsheet row (the label, then the value)
+ * Options from text, one per line: `Label`, `value | Label`, or the cells of a
+ * spreadsheet row (the label, the value, the group). `toValue` makes the value
+ * of an option that has only a label.
  */
-export function parseText(text: string): Option[] {
+export function parseText(
+  text: string,
+  toValue = (label: string) => label,
+): Option[] {
   return text
     .split(/\r?\n/)
     .filter((line) => line.trim())
     .map((line) => {
       if (line.includes('\t')) {
-        const [label, value] = line.split('\t').map((cell) => cell.trim());
-        return { label: label || value, value: value || label };
+        const [label, value, group = ''] = line.split('\t').map((cell) => cell.trim());
+        return { label: label || value, value: value || toValue(label), group };
       }
       const pipe = line.indexOf('|');
-      if (pipe === -1) return { label: line.trim(), value: line.trim() };
+      if (pipe === -1) return { label: line.trim(), value: toValue(line.trim()), group: '' };
       const value = line.slice(0, pipe).trim();
       const label = line.slice(pipe + 1).trim();
-      return { label: label || value, value: value || label };
+      return { label: label || value, value: value || toValue(label), group: '' };
     });
 }
 
@@ -40,6 +55,7 @@ function readOptions(saved: unknown): Option[] {
   return saved.map((row) => ({
     label: asString(row?.label),
     value: asString(row?.value),
+    group: asString(row?.group),
   }));
 }
 
@@ -64,10 +80,14 @@ export function readFieldParameters(
   };
 }
 
-/** Trimmed rows. A row with no value saves its label. */
-const cleanRow = ({ label, value }: Option): Option => ({
+/**
+ * Trimmed rows. A saved row with no value stands for its label as it is, because
+ * records can already hold that: do not use `defaultValue` here.
+ */
+const cleanRow = ({ label, value, group }: Option): Option => ({
   label: label.trim(),
   value: value.trim() || label.trim(),
+  group: group.trim(),
 });
 
 /** The options to show: no empty rows and no repeated values */
@@ -78,6 +98,18 @@ export function usableOptions(rows: Option[]): Option[] {
     seen.add(value);
     return true;
   });
+}
+
+/**
+ * The options of each group, in the order in which the groups first appear.
+ * The options with no group come first, under the empty name.
+ */
+export function groupOptions(options: Option[]): [string, Option[]][] {
+  const groups = new Map<string, Option[]>([['', []]]);
+  for (const option of options) {
+    groups.set(option.group, [...(groups.get(option.group) ?? []), option]);
+  }
+  return [...groups].filter(([, members]) => members.length > 0);
 }
 
 export type RowError = { label?: string; value?: string };

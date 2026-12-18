@@ -12,18 +12,24 @@ checkbox beside each option. It is made for lists that are too long to show in f
 4. Under **List**, pick a shared list, or **Only for this field** to give the field
    its own options.
 
-Options are rows in a table with two columns:
+Options are rows in a table with three columns:
 
-| Label | Value |
-| - | - |
-| Red | red |
-| Navy blue | navy |
+| Label | Value | Group (optional) |
+| - | - | - |
+| Red | red | Warm |
+| Navy blue | navy | Cool |
 
 Editors see the **label**; records save the **value**. If you leave the value empty, it
-is filled in from the label. Drag rows to change their order.
+is filled in from the label, in lower case and with hyphens for spaces ("Navy blue"
+becomes `navy-blue`). You can change it. Drag rows to change their order.
 
-To add many options at once, copy two columns (label, value) or one column from a
-spreadsheet and paste them into any cell.
+Options with the same **group** show together under its name in the dropdown. Groups
+follow the order in which they first appear in the table, and options with no group come
+first. Groups are only for display: they are not saved in records.
+
+To add many options at once, copy columns from a spreadsheet (label, value, group) and
+paste them into a label or value cell. To group options that you already have, paste one
+column of group names into a group cell: it fills that row and the rows below.
 
 ## Saved value
 

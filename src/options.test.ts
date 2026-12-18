@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  defaultValue,
+  fillValues,
+  groupOptions,
   optionsErrors,
   parseText,
   parseValue,
@@ -10,45 +13,62 @@ import {
 } from './options.ts';
 
 test('parseText', () => {
-  assert.deepEqual(parseText(' Red \r\n\n b | Blue | navy\nc |\n| d\nE\te\nF\t'), [
-    { label: 'Red', value: 'Red' },
-    { label: 'Blue | navy', value: 'b' },
-    { label: 'c', value: 'c' },
-    { label: 'd', value: 'd' },
-    { label: 'E', value: 'e' },
-    { label: 'F', value: 'F' },
+  assert.deepEqual(parseText(' Red \r\n\n b | Blue | navy\nc |\n| d\nE\te\nF\t\nG\tg\tLetters'), [
+    { label: 'Red', value: 'Red', group: '' },
+    { label: 'Blue | navy', value: 'b', group: '' },
+    { label: 'c', value: 'c', group: '' },
+    { label: 'd', value: 'd', group: '' },
+    { label: 'E', value: 'e', group: '' },
+    { label: 'F', value: 'F', group: '' },
+    { label: 'G', value: 'g', group: 'Letters' },
   ]);
 });
 
+test('default values', () => {
+  assert.equal(defaultValue('  Navy  Blue '), 'navy-blue');
+  assert.deepEqual(
+    parseText('Navy Blue\nDark Red\tDR', defaultValue).map((o) => o.value),
+    ['navy-blue', 'DR'],
+  );
+  const rows = [
+    { label: 'Navy Blue', value: '', group: '' },
+    { label: 'Red', value: 'Keep Me', group: '' },
+  ];
+  assert.deepEqual(fillValues(rows).map((o) => o.value), ['navy-blue', 'Keep Me']);
+  // Saved rows and saved text keep the value that records already hold
+  assert.equal(usableOptions(rows)[0].value, 'Navy Blue');
+  assert.equal(readFieldParameters({ options: 'Navy Blue' }).options[0].value, 'Navy Blue');
+});
+
 test('readFieldParameters takes text, rows and junk', () => {
-  const rows = [{ label: 'Blue', value: 'b' }];
+  const rows = [{ label: 'Blue', value: 'b', group: '' }];
   assert.deepEqual(readFieldParameters({ options: 'b | Blue' }).options, rows);
   assert.deepEqual(readFieldParameters({ options: rows }).options, rows);
   assert.deepEqual(readFieldParameters({}).options, []);
   assert.deepEqual(readFieldParameters({ options: [null] }).options, [
-    { label: '', value: '' },
+    { label: '', value: '', group: '' },
   ]);
 });
 
 test('usableOptions', () => {
   assert.deepEqual(
     usableOptions([
-      { label: ' A ', value: '' },
-      { label: '', value: ' ' },
-      { label: 'Again', value: 'A' },
+      { label: ' A ', value: '', group: '' },
+      { label: '', value: ' ', group: '' },
+      { label: 'Again', value: 'A', group: '' },
     ]),
-    [{ label: 'A', value: 'A' }],
+    [{ label: 'A', value: 'A', group: '' }],
   );
 });
 
 test('optionsErrors', () => {
-  assert.equal(optionsErrors([{ label: 'A', value: 'a' }, { label: '', value: '' }]), undefined);
-  assert.match(optionsErrors([{ label: '', value: '' }]) as string, /at least one/);
+  assert.equal(optionsErrors([{ label: 'A', value: 'a', group: '' }, { label: '', value: '', group: '' }]), undefined);
+  assert.match(optionsErrors([{ label: '', value: '', group: '' }]) as string, /at least one/);
   assert.deepEqual(
     optionsErrors([
-      { label: 'A', value: 'a' },
-      { label: 'B', value: 'a' },
-      { label: '', value: 'c' },
+      { label: 'A', value: 'a', group: '' },
+      { label: 'B', value: 'a', group: '' },
+      { label: '', value: 'c', group: '' },
     ]),
     [
       undefined,
@@ -72,4 +92,14 @@ test('serializeValue', () => {
   const options = parseText('a\nb\nc');
   assert.equal(serializeValue(['c', 'old', 'a', 'a'], options), '["a","c","old"]');
   assert.equal(serializeValue([], options), null);
+});
+
+test('groupOptions', () => {
+  const [a, b, c, d] = parseText('a\t\tY\nb\t\tX\nc\nd\t\tY');
+  assert.deepEqual(groupOptions([a, b, c, d]), [
+    ['', [c]],
+    ['Y', [a, d]],
+    ['X', [b]],
+  ]);
+  assert.deepEqual(groupOptions([]), []);
 });

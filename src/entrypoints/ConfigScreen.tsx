@@ -5,6 +5,7 @@ import FieldWrapper from 'datocms-react-ui/FieldWrapper';
 import StringInput from 'datocms-react-ui/StringInput';
 import { useState } from 'react';
 import {
+  fillValues,
   optionsErrors,
   readFieldParameters,
   readSharedLists,
@@ -57,11 +58,14 @@ export default function ConfigScreen({ ctx }: Props) {
   };
 
   const save = async () => {
-    if (lists.some((l) => nameError(l, lists) || optionsErrors(l.options))) {
+    // Enter saves without leaving the cell, so a value can still be missing
+    const filled = lists.map((l) => ({ ...l, options: fillValues(l.options) }));
+    if (filled.some((l) => nameError(l, filled) || optionsErrors(l.options))) {
+      setLists(filled);
       setShowErrors(true);
       return;
     }
-    const cleaned = lists.map((l) => ({
+    const cleaned = filled.map((l) => ({
       ...l,
       name: l.name.trim(),
       options: usableOptions(l.options),
