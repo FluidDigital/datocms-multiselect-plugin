@@ -12,31 +12,65 @@ checkbox beside each option. It is made for lists that are too long to show in f
 4. Under **List**, pick a shared list, or **Only for this field** to give the field
    its own options.
 
-Options are rows in a table with three columns:
+## Options
+
+Each option is a row in a table. Drag rows to change their order.
 
 | Label | Value | Group (optional) |
 | - | - | - |
 | Red | red | Warm |
-| Navy blue | navy | Cool |
+| Orange | orange | Warm |
+| Navy blue | navy-blue | Cool |
+| Other | other | |
 
-Editors see the **label**; records save the **value**. If you leave the value empty, it
-is filled in from the label, in lower case and with hyphens for spaces ("Navy blue"
-becomes `navy-blue`). You can change it. Drag rows to change their order.
+- **Label**: what editors see.
+- **Value**: what records save, and what your code gets.
+- **Group**: the title that the option shows under in the dropdown.
 
-Options with the same **group** show together under its name in the dropdown. Groups
-follow the order in which they first appear in the table, and options with no group come
-first. Groups are only for display: they are not saved in records.
+### Default values
 
-To add many options at once, copy columns from a spreadsheet (label, value, group) and
-paste them into a label or value cell. To group options that you already have, paste one
-column of group names into a group cell: it fills that row and the rows below.
+You only need to type the label. If the value is empty, the plugin fills it in from the
+label, in lower case and with hyphens for spaces: "Navy blue" becomes `navy-blue`.
+
+This is only a starting point: type over it to use any value you want. Clear the value to
+get the default back. If you reword the label later, the value stays the same.
+
+### Groups
+
+Give options the same group name to show them together under that title. The table above
+gives this dropdown:
+
+```
+[ ] Other
+
+Warm
+[ ] Red
+[ ] Orange
+
+Cool
+[ ] Navy blue
+```
+
+- Groups follow the order in which they first appear in the table. Their options do not
+  have to be next to each other.
+- Options with no group come first.
+- Searching for the name of a group finds all its options.
+- Groups are only for display. They are not saved in records, so you can add, rename or
+  remove them at any time.
+
+### Paste from a spreadsheet
+
+- **Add many options**: copy the columns label, value and group, in that order, and paste
+  them into a label or value cell. The value and group columns are optional.
+- **Group options that you already have**: copy one column of group names and paste it
+  into a group cell. It fills that row and the rows below.
 
 ## Saved value
 
 The field holds a JSON array of strings, in the order of the list:
 
 ```json
-["red", "navy"]
+["red", "navy-blue"]
 ```
 
 An empty selection is saved as `null`. DatoCMS's built-in multi-select for JSON
