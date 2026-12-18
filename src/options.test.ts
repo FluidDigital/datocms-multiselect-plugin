@@ -4,6 +4,7 @@ import {
   defaultValue,
   fillValues,
   groupOptions,
+  moveValue,
   optionsErrors,
   parseText,
   parseValue,
@@ -88,10 +89,15 @@ test('parseValue', () => {
   }
 });
 
-test('serializeValue', () => {
-  const options = parseText('a\nb\nc');
-  assert.equal(serializeValue(['c', 'old', 'a', 'a'], options), '["a","c","old"]');
-  assert.equal(serializeValue([], options), null);
+test('serializeValue keeps the order and drops repeated values', () => {
+  assert.equal(serializeValue(['c', 'old', 'a', 'a']), '["c","old","a"]');
+  assert.equal(serializeValue([]), null);
+});
+
+test('moveValue', () => {
+  assert.deepEqual(moveValue(['a', 'b', 'c'], 'a', 2), ['b', 'c', 'a']);
+  assert.deepEqual(moveValue(['a', 'b', 'c'], 'c', 0), ['c', 'a', 'b']);
+  assert.deepEqual(moveValue(['a', 'b', 'c'], 'b', 1), ['a', 'b', 'c']);
 });
 
 test('groupOptions', () => {

@@ -6,6 +6,7 @@ import { Dropdown } from 'datocms-react-ui/Dropdown';
 import { Fragment, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   groupOptions,
+  moveValue,
   parseValue,
   readFieldParameters,
   readSharedLists,
@@ -110,22 +111,15 @@ export default function FieldEditor({ ctx }: Props) {
   const values = parseValue(raw);
   const selected = new Set(values);
 
-  const toggle = (value: string, on: boolean) => {
-    const current = parseValue(latest.current) ?? [];
+  const current = () => parseValue(latest.current) ?? [];
+  const toggle = (value: string, on: boolean) =>
     write(
       serializeValue(
-        on ? [...current, value] : current.filter((v) => v !== value),
-        options,
+        on ? [...current(), value] : current().filter((v) => v !== value),
       ),
     );
-  };
   const selectAll = () =>
-    write(
-      serializeValue(
-        [...(parseValue(latest.current) ?? []), ...options.map((o) => o.value)],
-        options,
-      ),
-    );
+    write(serializeValue([...current(), ...options.map((o) => o.value)]));
 
   return (
     <Canvas ctx={ctx} noAutoResizer>
@@ -149,6 +143,7 @@ export default function FieldEditor({ ctx }: Props) {
               missing: !labels.has(value),
             }))}
             onRemove={(value) => toggle(value, false)}
+            onMove={(value, to) => write(serializeValue(moveValue(current(), value, to)))}
           >
             {() => (
               <WhileOpen onChange={setOpen}>

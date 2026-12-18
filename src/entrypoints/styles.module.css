@@ -10,6 +10,37 @@
   border-radius: var(--radius-m);
 }
 
+.list summary {
+  display: flex;
+  gap: var(--spacing-s);
+  align-items: center;
+  /* All the box opens the list, not only the text */
+  margin: calc(-1 * var(--spacing-l));
+  padding: var(--spacing-l);
+  cursor: pointer;
+}
+
+.list[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.listName {
+  overflow: hidden;
+  font-weight: var(--font-weight-bold, 600);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list[open] summary {
+  margin-bottom: 0;
+}
+
+.count {
+  flex: 1;
+  color: var(--color--ink-subtle);
+  white-space: nowrap;
+}
+
 .actions {
   display: flex;
   gap: var(--spacing-m);
@@ -73,9 +104,21 @@
   cursor: not-allowed;
 }
 
+.chipItem {
+  position: relative;
+  max-width: 100%;
+}
+
+.control:not([data-disabled]) .chipItem {
+  cursor: grab;
+}
+
+.chipItem[data-dragging] {
+  opacity: 0.5;
+}
+
 .chip {
   display: flex;
-  max-width: 100%;
   overflow: hidden;
   border-radius: var(--radius-s);
   background: var(--color--primary-soft--surface);

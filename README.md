@@ -65,9 +65,16 @@ Cool
 - **Group options that you already have**: copy one column of group names and paste it
   into a group cell. It fills that row and the rows below.
 
+## Select and reorder
+
+Ticked options show as chips in the field, and a new one goes to the end. Drag the chips
+to change their order, or focus the X of a chip and press the left or right arrow key.
+
+The order of the chips is the order in the API. The order of the dropdown does not change.
+
 ## Saved value
 
-The field holds a JSON array of strings, in the order of the list:
+The field holds a JSON array of strings, in the order that the editor chose:
 
 ```json
 ["red", "navy-blue"]

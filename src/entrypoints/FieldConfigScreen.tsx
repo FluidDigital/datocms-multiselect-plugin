@@ -5,10 +5,10 @@ import SelectInput from 'datocms-react-ui/SelectInput';
 import StringInput from 'datocms-react-ui/StringInput';
 import { useState } from 'react';
 import {
+  countOptions,
   type FieldParameters,
   readFieldParameters,
   readSharedLists,
-  usableOptions,
 } from '../options';
 import OptionsInput from './OptionsInput';
 import s from './styles.module.css';
@@ -36,7 +36,7 @@ export default function FieldConfigScreen({ ctx }: Props) {
           required
           hint={
             list
-              ? `${usableOptions(list.options).length} options. Edit this list in the plugin settings.`
+              ? `${countOptions(list.options)}. Edit this list in the plugin settings.`
               : 'Shared lists are created in the plugin settings.'
           }
           error={

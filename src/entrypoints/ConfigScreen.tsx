@@ -1,10 +1,12 @@
 import type { RenderConfigScreenCtx } from 'datocms-plugin-sdk';
 import Button from 'datocms-react-ui/Button';
 import Canvas from 'datocms-react-ui/Canvas';
+import { MenuChevron } from 'datocms-react-ui/Chevron';
 import FieldWrapper from 'datocms-react-ui/FieldWrapper';
 import StringInput from 'datocms-react-ui/StringInput';
 import { useState } from 'react';
 import {
+  countOptions,
   fillValues,
   optionsErrors,
   readFieldParameters,
@@ -28,12 +30,16 @@ const nameError = (list: SharedList, lists: SharedList[]) => {
 export default function ConfigScreen({ ctx }: Props) {
   const saved = readSharedLists(ctx.plugin.attributes.parameters);
   const [lists, setLists] = useState(saved);
+  const [openIds, setOpenIds] = useState<string[]>([]);
   const [showErrors, setShowErrors] = useState(false);
   const [saving, setSaving] = useState(false);
   const canEdit = ctx.currentRole.meta.final_permissions.can_edit_schema;
 
   const update = (id: string, changes: Partial<SharedList>) =>
     setLists((old) => old.map((l) => (l.id === id ? { ...l, ...changes } : l)));
+
+  const setOpen = (ids: string[], open: boolean) =>
+    setOpenIds((old) => [...old.filter((id) => !ids.includes(id)), ...(open ? ids : [])]);
 
   const remove = async (list: SharedList) => {
     if (saved.some(({ id }) => id === list.id)) {
@@ -60,8 +66,10 @@ export default function ConfigScreen({ ctx }: Props) {
   const save = async () => {
     // Enter saves without leaving the cell, so a value can still be missing
     const filled = lists.map((l) => ({ ...l, options: fillValues(l.options) }));
-    if (filled.some((l) => nameError(l, filled) || optionsErrors(l.options))) {
+    const wrong = filled.filter((l) => nameError(l, filled) || optionsErrors(l.options));
+    if (wrong.length > 0) {
       setLists(filled);
+      setOpen(wrong.map(({ id }) => id), true);
       setShowErrors(true);
       return;
     }
@@ -99,42 +107,56 @@ export default function ConfigScreen({ ctx }: Props) {
           own list, set it in the Presentation tab of that field.
         </p>
         {lists.map((list) => (
-          <section key={list.id} className={s.list} aria-label={list.name || 'New list'}>
-            <FieldWrapper
-              label="List name"
-              required
-              error={showErrors ? nameError(list, lists) : undefined}
-            >
-              <StringInput
-                value={list.name}
-                onChange={(name) => update(list.id, { name: name ?? '' })}
-                placeholder="Colours"
-              />
-            </FieldWrapper>
-            <OptionsInput
-              value={list.options}
-              onChange={(options) => update(list.id, { options })}
-              showErrors={showErrors}
-            />
-            <Button
-              tone="alert"
-              size="small"
-              expand={false}
-              label="Delete list"
-              onClick={() => remove(list)}
-            />
-          </section>
+          <details
+            key={list.id}
+            className={s.list}
+            open={openIds.includes(list.id)}
+            onToggle={(event) => setOpen([list.id], event.currentTarget.open)}
+          >
+            <summary>
+              <span className={s.listName}>{list.name || 'New list'}</span>
+              <span className={s.count}>{countOptions(list.options)}</span>
+              <MenuChevron />
+            </summary>
+            {/* Not only hidden: the Canvas would still make room for it */}
+            {openIds.includes(list.id) && (
+              <>
+                <FieldWrapper
+                  label="List name"
+                  required
+                  error={showErrors ? nameError(list, lists) : undefined}
+                >
+                  <StringInput
+                    value={list.name}
+                    onChange={(name) => update(list.id, { name: name ?? '' })}
+                    placeholder="Colours"
+                  />
+                </FieldWrapper>
+                <OptionsInput
+                  value={list.options}
+                  onChange={(options) => update(list.id, { options })}
+                  showErrors={showErrors}
+                />
+                <Button
+                  tone="alert"
+                  size="small"
+                  expand={false}
+                  label="Delete list"
+                  onClick={() => remove(list)}
+                />
+              </>
+            )}
+          </details>
         ))}
         <div className={s.actions}>
           <Button
             expand={false}
             label="Add a list"
-            onClick={() =>
-              setLists((old) => [
-                ...old,
-                { id: crypto.randomUUID(), name: '', options: [] },
-              ])
-            }
+            onClick={() => {
+              const id = crypto.randomUUID();
+              setLists((old) => [...old, { id, name: '', options: [] }]);
+              setOpen([id], true);
+            }}
           />
           <Button
             submit

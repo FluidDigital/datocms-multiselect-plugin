@@ -2,6 +2,7 @@ import FieldWrapper from 'datocms-react-ui/FieldWrapper';
 import TableList, { type TableListColumn } from 'datocms-react-ui/TableList';
 import { type ClipboardEvent, useId, useMemo } from 'react';
 import {
+  countOptions,
   defaultValue,
   fillValues,
   groupOptions,
@@ -43,9 +44,7 @@ const columnsWith = (groupNamesId: string): TableListColumn<Option>[] => [
 ];
 
 export default function OptionsInput({ value, onChange, showErrors }: Props) {
-  const options = usableOptions(value);
-  const count = options.length;
-  const groupNames = groupOptions(options).flatMap(([name]) => name || []);
+  const groupNames = groupOptions(usableOptions(value)).flatMap(([name]) => name || []);
   const groupNamesId = useId();
   const columns = useMemo(() => columnsWith(groupNamesId), [groupNamesId]);
 
@@ -88,7 +87,7 @@ export default function OptionsInput({ value, onChange, showErrors }: Props) {
       <FieldWrapper
         label="Options"
         required
-        hint={`Editors see the label, records save the value. Options with the same group show together under its name. To add many at once, paste rows from a spreadsheet. ${count} ${count === 1 ? 'option' : 'options'}.`}
+        hint={`Editors see the label, records save the value. Options with the same group show together under its name. To add many at once, paste rows from a spreadsheet. ${countOptions(value)}.`}
       >
         <TableList<Option>
           value={value}

@@ -100,6 +100,11 @@ export function usableOptions(rows: Option[]): Option[] {
   });
 }
 
+export function countOptions(rows: Option[]): string {
+  const count = usableOptions(rows).length;
+  return `${count} ${count === 1 ? 'option' : 'options'}`;
+}
+
 /**
  * The options of each group, in the order in which the groups first appear.
  * The options with no group come first, under the empty name.
@@ -148,14 +153,15 @@ export function parseValue(raw: unknown): string[] | null {
 }
 
 /**
- * The JSON for the field, in the order of the options. Values that are not in
- * the options any more stay, at the end. An empty selection is `null`, so that
- * the "required" validation of DatoCMS works.
+ * The JSON for the field, in the order that the editor chose. An empty selection
+ * is `null`, so that the "required" validation of DatoCMS works.
  */
-export function serializeValue(values: string[], options: Option[]): string | null {
-  const selected = new Set(values);
-  const known = options.map((o) => o.value).filter((v) => selected.has(v));
-  known.forEach((v) => selected.delete(v));
-  const all = [...known, ...selected];
-  return all.length > 0 ? JSON.stringify(all) : null;
+export function serializeValue(values: string[]): string | null {
+  return values.length > 0 ? JSON.stringify([...new Set(values)]) : null;
+}
+
+/** The values with one of them at another index */
+export function moveValue(values: string[], value: string, to: number): string[] {
+  const others = values.filter((v) => v !== value);
+  return [...others.slice(0, to), value, ...others.slice(to)];
 }
